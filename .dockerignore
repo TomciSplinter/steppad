@@ -1,0 +1,10 @@
+node_modules
+**/node_modules
+target
+tests
+programs
+web/src
+web/public
+brand
+.git
+data

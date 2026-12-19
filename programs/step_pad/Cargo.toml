@@ -1,0 +1,24 @@
+[package]
+name = "step_pad"
+version = "0.1.0"
+description = "Refund Pad: a memecoin launchpad where un-bonded launches refund their buyers"
+edition = "2021"
+rust-version = "1.84"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "step_pad"
+
+[features]
+default = []
+# Build for devnet: pins the devnet Raydium CPMM program instead of mainnet.
+devnet = []
+cpi = ["no-entrypoint"]
+no-entrypoint = []
+no-idl = []
+no-log-ix-name = []
+idl-build = ["anchor-lang/idl-build", "anchor-spl/idl-build"]
+
+[dependencies]
+anchor-lang = { version = "0.31.1", features = ["init-if-needed"] }
+anchor-spl = "0.31.1"

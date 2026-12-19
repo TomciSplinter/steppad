@@ -1,0 +1,31 @@
+{
+  "name": "step-pad",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "sdk",
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces && tsc --noEmit -p scripts",
+    "localnet": "bash scripts/localnet.sh",
+    "localnet:setup": "tsx scripts/setup-localnet.ts",
+    "server": "npm run start -w server",
+    "keeper": "npm run keeper -w server",
+    "web": "npm run dev -w web",
+    "web:build": "npm run build -w web",
+    "seed": "tsx scripts/seed.ts",
+    "ui-check": "tsx scripts/ui-check.ts"
+  },
+  "devDependencies": {
+    "@step-pad/sdk": "0.1.0",
+    "@types/node": "^22.0.0",
+    "puppeteer-core": "^25.19.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

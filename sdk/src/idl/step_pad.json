@@ -1,0 +1,1215 @@
+{
+  "address": "9Luz8bdRhSFbzc2e7uA74FEzM5PXVTKVJb36ovQTUNKE",
+  "metadata": {
+    "name": "step_pad",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Refund Pad: a memecoin launchpad where un-bonded launches refund their buyers"
+  },
+  "instructions": [
+    {
+      "name": "buy",
+      "docs": [
+        "Buy at the current price. `sol_in` is the most the buyer will spend;",
+        "the buy that takes the last token is charged only what it costs."
+      ],
+      "discriminator": [
+        102,
+        6,
+        61,
+        18,
+        1,
+        218,
+        235,
+        234
+      ],
+      "accounts": [
+        {
+          "name": "buyer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "launch",
+          "writable": true
+        },
+        {
+          "name": "escrow",
+          "writable": true
+        },
+        {
+          "name": "position",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "sol_in",
+          "type": "u64"
+        },
+        {
+          "name": "min_tokens_out",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "claim_tokens",
+      "docs": [
+        "Deliver a buyer's tokens after migration, plus everything they paid",
+        "above the clearing price. Anyone can pay to trigger it; tokens and SOL",
+        "always go to the position owner."
+      ],
+      "discriminator": [
+        108,
+        216,
+        210,
+        231,
+        0,
+        212,
+        42,
+        64
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "owner",
+          "docs": [
+            "position account's rent."
+          ],
+          "writable": true
+        },
+        {
+          "name": "launch",
+          "writable": true
+        },
+        {
+          "name": "escrow",
+          "writable": true
+        },
+        {
+          "name": "mint"
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "owner_token",
+          "writable": true
+        },
+        {
+          "name": "position",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "create_launch",
+      "docs": [
+        "Create a token and open its curve. The whole supply is minted to the",
+        "launch vault, then the mint and metadata authorities are revoked."
+      ],
+      "discriminator": [
+        239,
+        223,
+        255,
+        134,
+        39,
+        121,
+        127,
+        62
+      ],
+      "accounts": [
+        {
+          "name": "creator",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "fee_recipient",
+          "writable": true
+        },
+        {
+          "name": "mint",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "launch",
+          "writable": true
+        },
+        {
+          "name": "escrow",
+          "writable": true
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "associated_token_program"
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "symbol",
+          "type": "string"
+        },
+        {
+          "name": "uri",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "initialize_config",
+      "docs": [
+        "One-time platform setup. Call this in the same transaction batch as",
+        "the deploy: the first caller becomes admin."
+      ],
+      "discriminator": [
+        208,
+        127,
+        21,
+        1,
+        194,
+        190,
+        196,
+        70
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": [
+        {
+          "name": "terms",
+          "type": {
+            "defined": {
+              "name": "Terms"
+            }
+          }
+        },
+        {
+          "name": "fee_recipient",
+          "type": "pubkey"
+        },
+        {
+          "name": "pool",
+          "type": {
+            "defined": {
+              "name": "PoolSettings"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "migrate",
+      "docs": [
+        "Create the liquidity pool. Anyone can call this once a launch has",
+        "graduated; every account is pinned by the program, so the caller",
+        "controls nothing but the timing.",
+        "",
+        "In one transaction: take the raise at the clearing price, take the",
+        "graduation fee from it, wrap the rest, create a Raydium CPMM pool that",
+        "opens at the clearing price, burn the reserved tokens the pool did not",
+        "need, and burn the LP tokens so the liquidity can never be pulled.",
+        "Buyers' overpayments stay in escrow until they claim."
+      ],
+      "discriminator": [
+        155,
+        234,
+        231,
+        146,
+        236,
+        158,
+        162,
+        30
+      ],
+      "accounts": [
+        {
+          "name": "payer",
+          "docs": [
+            "Pays the transaction fee only. Everything else comes from escrow."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "fee_recipient",
+          "writable": true
+        },
+        {
+          "name": "launch",
+          "writable": true
+        },
+        {
+          "name": "escrow",
+          "writable": true
+        },
+        {
+          "name": "mint",
+          "writable": true
+        },
+        {
+          "name": "wsol_mint"
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "escrow_wsol",
+          "docs": [
+            "and closed inside the instruction."
+          ],
+          "writable": true
+        },
+        {
+          "name": "pool_program"
+        },
+        {
+          "name": "amm_config"
+        },
+        {
+          "name": "pool_authority"
+        },
+        {
+          "name": "pool_state",
+          "writable": true
+        },
+        {
+          "name": "lp_mint",
+          "writable": true
+        },
+        {
+          "name": "escrow_lp",
+          "docs": [
+            "creator's associated token account, then emptied by the burn."
+          ],
+          "writable": true
+        },
+        {
+          "name": "pool_vault_mint",
+          "writable": true
+        },
+        {
+          "name": "pool_vault_wsol",
+          "writable": true
+        },
+        {
+          "name": "create_pool_fee",
+          "writable": true
+        },
+        {
+          "name": "observation_state",
+          "writable": true
+        },
+        {
+          "name": "token_program"
+        },
+        {
+          "name": "token_2022_program"
+        },
+        {
+          "name": "associated_token_program"
+        },
+        {
+          "name": "system_program"
+        },
+        {
+          "name": "rent"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "refund",
+      "docs": [
+        "Return a position's SOL to its owner. Anyone can trigger it; the SOL",
+        "always goes to the position owner. Two cases:",
+        "- the sale ended without selling out: failed-sale fee",
+        "- sold out but no pool was created within the grace period: no fee"
+      ],
+      "discriminator": [
+        2,
+        96,
+        183,
+        251,
+        63,
+        208,
+        46,
+        46
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "docs": [
+            "Anyone; pays the transaction fee only."
+          ],
+          "signer": true
+        },
+        {
+          "name": "owner",
+          "docs": [
+            "position account's rent."
+          ],
+          "writable": true
+        },
+        {
+          "name": "config"
+        },
+        {
+          "name": "fee_recipient",
+          "writable": true
+        },
+        {
+          "name": "launch",
+          "writable": true
+        },
+        {
+          "name": "escrow",
+          "writable": true
+        },
+        {
+          "name": "position",
+          "writable": true
+        },
+        {
+          "name": "system_program"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "update_config",
+      "docs": [
+        "Admin-only. New terms apply to future launches only."
+      ],
+      "discriminator": [
+        29,
+        158,
+        252,
+        191,
+        10,
+        83,
+        219,
+        99
+      ],
+      "accounts": [
+        {
+          "name": "admin",
+          "signer": true
+        },
+        {
+          "name": "config",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "update",
+          "type": {
+            "defined": {
+              "name": "ConfigUpdate"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Config",
+      "discriminator": [
+        155,
+        12,
+        170,
+        224,
+        30,
+        250,
+        204,
+        130
+      ]
+    },
+    {
+      "name": "Launch",
+      "discriminator": [
+        144,
+        51,
+        51,
+        163,
+        206,
+        85,
+        213,
+        38
+      ]
+    },
+    {
+      "name": "Position",
+      "discriminator": [
+        170,
+        188,
+        143,
+        228,
+        122,
+        64,
+        247,
+        208
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "Bought",
+      "discriminator": [
+        193,
+        56,
+        215,
+        24,
+        156,
+        76,
+        42,
+        104
+      ]
+    },
+    {
+      "name": "Claimed",
+      "discriminator": [
+        217,
+        192,
+        123,
+        72,
+        108,
+        150,
+        248,
+        33
+      ]
+    },
+    {
+      "name": "Graduated",
+      "discriminator": [
+        51,
+        241,
+        66,
+        50,
+        140,
+        245,
+        156,
+        192
+      ]
+    },
+    {
+      "name": "LaunchCreated",
+      "discriminator": [
+        59,
+        38,
+        190,
+        230,
+        33,
+        34,
+        89,
+        20
+      ]
+    },
+    {
+      "name": "Migrated",
+      "discriminator": [
+        2,
+        66,
+        164,
+        53,
+        158,
+        122,
+        128,
+        236
+      ]
+    },
+    {
+      "name": "Refunded",
+      "discriminator": [
+        35,
+        103,
+        149,
+        246,
+        196,
+        123,
+        221,
+        99
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Unauthorized",
+      "msg": "Only the admin can do this"
+    },
+    {
+      "code": 6001,
+      "name": "FeeTooHigh",
+      "msg": "Fee is above the hard cap"
+    },
+    {
+      "code": 6002,
+      "name": "InvalidParams",
+      "msg": "Invalid price or timing parameters"
+    },
+    {
+      "code": 6003,
+      "name": "Paused",
+      "msg": "Paused: no new launches or buys; refunds stay open"
+    },
+    {
+      "code": 6004,
+      "name": "InvalidMetadata",
+      "msg": "Name, symbol or URI is too long or empty"
+    },
+    {
+      "code": 6005,
+      "name": "BuyTooSmall",
+      "msg": "Buy is below the minimum size"
+    },
+    {
+      "code": 6006,
+      "name": "NotActive",
+      "msg": "Sale is not open for buys"
+    },
+    {
+      "code": 6007,
+      "name": "DeadlinePassed",
+      "msg": "Sale has ended"
+    },
+    {
+      "code": 6008,
+      "name": "SlippageExceeded",
+      "msg": "Slippage: fewer tokens than the minimum requested"
+    },
+    {
+      "code": 6009,
+      "name": "RefundClosed",
+      "msg": "Refunds open only after a sale ends without selling out"
+    },
+    {
+      "code": 6010,
+      "name": "NotGraduated",
+      "msg": "Sale has not sold out"
+    },
+    {
+      "code": 6011,
+      "name": "NotMigrated",
+      "msg": "Sale has not been moved to a pool yet"
+    },
+    {
+      "code": 6012,
+      "name": "InvalidPoolAccount",
+      "msg": "Pool account does not match the configured pool program"
+    },
+    {
+      "code": 6013,
+      "name": "EscrowTooSmall",
+      "msg": "Escrow is too small to fund a pool"
+    },
+    {
+      "code": 6014,
+      "name": "MathOverflow",
+      "msg": "Math overflow"
+    }
+  ],
+  "types": [
+    {
+      "name": "Bought",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "launch",
+            "type": "pubkey"
+          },
+          {
+            "name": "buyer",
+            "type": "pubkey"
+          },
+          {
+            "name": "sol_paid",
+            "type": "u64"
+          },
+          {
+            "name": "tokens",
+            "type": "u64"
+          },
+          {
+            "name": "price",
+            "type": "u64"
+          },
+          {
+            "name": "tokens_sold",
+            "type": "u64"
+          },
+          {
+            "name": "sol_escrowed",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Claimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "launch",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "tokens",
+            "type": "u64"
+          },
+          {
+            "name": "sol_returned",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Config",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "admin",
+            "type": "pubkey"
+          },
+          {
+            "name": "fee_recipient",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool",
+            "type": {
+              "defined": {
+                "name": "PoolSettings"
+              }
+            }
+          },
+          {
+            "name": "paused",
+            "type": "bool"
+          },
+          {
+            "name": "terms",
+            "type": {
+              "defined": {
+                "name": "Terms"
+              }
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ConfigUpdate",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "terms",
+            "type": {
+              "option": {
+                "defined": {
+                  "name": "Terms"
+                }
+              }
+            }
+          },
+          {
+            "name": "fee_recipient",
+            "type": {
+              "option": "pubkey"
+            }
+          },
+          {
+            "name": "pool",
+            "type": {
+              "option": {
+                "defined": {
+                  "name": "PoolSettings"
+                }
+              }
+            }
+          },
+          {
+            "name": "paused",
+            "type": {
+              "option": "bool"
+            }
+          },
+          {
+            "name": "admin",
+            "type": {
+              "option": "pubkey"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Graduated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "launch",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "clearing_price",
+            "type": "u64"
+          },
+          {
+            "name": "sol_escrowed",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Launch",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "creator",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "LaunchStatus"
+              }
+            }
+          },
+          {
+            "name": "terms",
+            "type": {
+              "defined": {
+                "name": "Terms"
+              }
+            }
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "deadline",
+            "type": "i64"
+          },
+          {
+            "name": "graduated_at",
+            "type": "i64"
+          },
+          {
+            "name": "clearing_price",
+            "docs": [
+              "Price at the moment the sale sold out. Everyone pays this."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "tokens_sold",
+            "docs": [
+              "Tokens bought so far."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "sol_escrowed",
+            "docs": [
+              "Lamports the escrow owes buyers. Before the pool exists this is the",
+              "sum of open positions' `sol_paid`; after, it is the sum of their",
+              "unclaimed overpayments."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "pool",
+            "docs": [
+              "Liquidity pool address, set at migration."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "escrow_bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LaunchCreated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "launch",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "creator",
+            "type": "pubkey"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "symbol",
+            "type": "string"
+          },
+          {
+            "name": "deadline",
+            "type": "i64"
+          },
+          {
+            "name": "start_price",
+            "type": "u64"
+          },
+          {
+            "name": "floor_price",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "LaunchStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Active"
+          },
+          {
+            "name": "Graduated"
+          },
+          {
+            "name": "Migrated"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Migrated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "launch",
+            "type": "pubkey"
+          },
+          {
+            "name": "mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool",
+            "type": "pubkey"
+          },
+          {
+            "name": "pool_sol",
+            "type": "u64"
+          },
+          {
+            "name": "pool_tokens",
+            "type": "u64"
+          },
+          {
+            "name": "tokens_burned",
+            "type": "u64"
+          },
+          {
+            "name": "lp_burned",
+            "type": "u64"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          },
+          {
+            "name": "clearing_price",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PoolSettings",
+      "docs": [
+        "Where graduated launches get their liquidity pool. These are read live at",
+        "migration time (not copied into launches) so the admin can react if the",
+        "pool program changes its config or costs."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "program",
+            "docs": [
+              "Raydium CPMM program id."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "amm_config",
+            "docs": [
+              "Raydium AmmConfig account (fee tier) pools are created under."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "rent_reserve_lamports",
+            "docs": [
+              "Lamports held back from the pool to pay rent for the pool's accounts.",
+              "Raydium's own pool-creation fee is read from `amm_config` on top."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Position",
+      "docs": [
+        "One buyer's stake in one launch."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "launch",
+            "type": "pubkey"
+          },
+          {
+            "name": "sol_paid",
+            "docs": [
+              "What this buyer paid in. If the sale fails, this (minus the fee) comes",
+              "back; if it sells out, everything above the clearing price comes back."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "tokens",
+            "docs": [
+              "Tokens owed to this buyer once the pool exists."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Refunded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "launch",
+            "type": "pubkey"
+          },
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "sol_returned",
+            "type": "u64"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          },
+          {
+            "name": "tokens_returned",
+            "type": "u64"
+          },
+          {
+            "name": "tokens_sold",
+            "type": "u64"
+          },
+          {
+            "name": "sol_escrowed",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Terms",
+      "docs": [
+        "Platform settings. Every launch copies these at creation, so changing",
+        "them never alters the terms of a launch that is already live."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "failed_refund_fee_bps",
+            "docs": [
+              "Fee on refunds after a sale ends without selling out."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "graduation_fee_bps",
+            "docs": [
+              "Platform cut of the raise when a sale sells out."
+            ],
+            "type": "u16"
+          },
+          {
+            "name": "creation_fee_lamports",
+            "docs": [
+              "Flat fee to create a launch."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "duration_secs",
+            "docs": [
+              "How long the sale runs. The price reaches its floor at the end."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "step_secs",
+            "docs": [
+              "The price drops once every this many seconds."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "migration_grace_secs",
+            "docs": [
+              "If a sold-out launch has no pool within this window (for example the",
+              "pool program is paused), buyers can refund in full."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "total_supply",
+            "docs": [
+              "Total token supply (base units)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "sale_supply",
+            "docs": [
+              "Tokens on sale; the rest is reserved for the pool, and whatever the",
+              "pool does not need is burned."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "start_price",
+            "docs": [
+              "Opening price, lamports per 1,000 tokens."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "floor_price",
+            "docs": [
+              "Lowest price, reached at the last step."
+            ],
+            "type": "u64"
+          }
+        ]
+      }
+    }
+  ]
+}

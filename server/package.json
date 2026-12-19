@@ -1,0 +1,18 @@
+{
+  "name": "@step-pad/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "keeper": "tsx src/keeper-main.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@step-pad/sdk": "0.1.0",
+    "@coral-xyz/anchor": "0.31.1",
+    "@fastify/cors": "^11.0.0",
+    "@solana/web3.js": "^1.98.0",
+    "fastify": "^5.2.0"
+  }
+}

@@ -1,0 +1,19 @@
+[toolchain]
+anchor_version = "0.31.1"
+
+[features]
+resolution = false
+skip-lint = false
+
+[programs.localnet]
+step_pad = "9Luz8bdRhSFbzc2e7uA74FEzM5PXVTKVJb36ovQTUNKE"
+
+[programs.devnet]
+step_pad = "9Luz8bdRhSFbzc2e7uA74FEzM5PXVTKVJb36ovQTUNKE"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "cargo test -p step-pad-tests -- --nocapture"

@@ -1,0 +1,13 @@
+[package]
+name = "step-pad-tests"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.84"
+publish = false
+
+[dev-dependencies]
+step_pad = { path = "../programs/step_pad", features = ["no-entrypoint"] }
+anchor-lang = "0.31.1"
+anchor-spl = "0.31.1"
+litesvm = "0.6.1"
+solana-sdk = "2.2"
